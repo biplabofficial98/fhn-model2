@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitzHugh-Nagumo Model</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.26.0/plotly.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .control-group {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            backdrop-filter: blur(5px);
+        }
+        
+        .control-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        
+        .slider-container {
+            position: relative;
+            margin: 10px 0;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.2);
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4CAF50;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        }
+        
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4CAF50;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        }
+        
+        .value-display {
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-top: 5px;
+            color: #4CAF50;
+        }
+        
+        .plots-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .plot-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(5px);
+        }
+        
+        .equation {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            text-align: center;
+        }
+        
+        .reset-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1em;
+            margin: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .reset-btn:hover {
+            background: #ff5252;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        @media (max-width: 768px) {
+            .plots-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧠 FitzHugh-Nagumo Model</h1>
+        
+        <div class="equation">
+            dx/dt = x - x³/3 - y + I<br>
+            dy/dt = (x + a - by) / τ
+        </div>
+        
+        <div class="controls">
+            <div class="control-group">
+                <label for="a-slider">Parameter a (recovery variable)</label>
+                <div class="slider-container">
+                    <input type="range" id="a-slider" min="-1" max="1" step="0.05" value="0.7">
+                    <div class="value-display" id="a-value">0.7</div>
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <label for="b-slider">Parameter b (recovery rate)</label>
+                <div class="slider-container">
+                    <input type="range" id="b-slider" min="0.1" max="2" step="0.1" value="0.8">
+                    <div class="value-display" id="b-value">0.8</div>
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <label for="I-slider">External Current I</label>
+                <div class="slider-container">
+                    <input type="range" id="I-slider" min="-1" max="2" step="0.05" value="0.5">
+                    <div class="value-display" id="I-value">0.5</div>
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <label for="tau-slider">Time constant τ</label>
+                <div class="slider-container">
+                    <input type="range" id="tau-slider" min="1" max="20" step="0.5" value="12.5">
+                    <div class="value-display" id="tau-value">12.5</div>
+                </div>
+            </div>
+        </div>
+        
+        <div style="text-align: center;">
+            <button class="reset-btn" onclick="resetParameters()">Reset to Default</button>
+            <button class="reset-btn" onclick="randomizeParameters()">Randomize</button>
+        </div>
+        
+        <div class="plots-container">
+            <div class="plot-container">
+                <div id="phase-plot"></div>
+            </div>
+            <div class="plot-container">
+                <div id="time-series"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Runge-Kutta 4th order method for ODE solving
+        function rk4(f, y0, t0, tf, n) {
+            const h = (tf - t0) / n;
+            const t = [];
+            const y = [];
+            
+            t[0] = t0;
+            y[0] = y0.slice();
+            
+            for (let i = 0; i < n; i++) {
+                const k1 = f(t[i], y[i]);
+                const k2 = f(t[i] + h/2, y[i].map((val, idx) => val + h * k1[idx] / 2));
+                const k3 = f(t[i] + h/2, y[i].map((val, idx) => val + h * k2[idx] / 2));
+                const k4 = f(t[i] + h, y[i].map((val, idx) => val + h * k3[idx]));
+                
+                t[i + 1] = t[i] + h;
+                y[i + 1] = y[i].map((val, idx) => 
+                    val + h * (k1[idx] + 2 * k2[idx] + 2 * k3[idx] + k4[idx]) / 6
+                );
+            }
+            
+            return { t, y };
+        }
+        
+        // FitzHugh-Nagumo equations
+        function fhnEquations(t, state) {
+            const [x, y] = state;
+            const a = parseFloat(document.getElementById('a-slider').value);
+            const b = parseFloat(document.getElementById('b-slider').value);
+            const I = parseFloat(document.getElementById('I-slider').value);
+            const tau = parseFloat(document.getElementById('tau-slider').value);
+            
+            const dxdt = x - Math.pow(x, 3) / 3 - y + I;
+            const dydt = (x + a - b * y) / tau;
+            
+            return [dxdt, dydt];
+        }
+        
+        function updatePlots() {
+            // Solve ODE
+            const t0 = 0, tf = 50, n = 2000;
+            const y0 = [-1, 1]; // Initial conditions
+            const solution = rk4(fhnEquations, y0, t0, tf, n);
+            
+            // Extract x and y trajectories
+            const x_vals = solution.y.map(state => state[0]);
+            const y_vals = solution.y.map(state => state[1]);
+            const t_vals = solution.t;
+            
+            // Phase plot
+            const phaseTrace = {
+                x: x_vals,
+                y: y_vals,
+                mode: 'lines',
+                type: 'scatter',
+                name: 'Phase Trajectory',
+                line: {
+                    color: '#00ff88',
+                    width: 3
+                }
+            };
+            
+            // Starting point
+            const startTrace = {
+                x: [x_vals[0]],
+                y: [y_vals[0]],
+                mode: 'markers',
+                type: 'scatter',
+                name: 'Start',
+                marker: {
+                    color: '#ff6b6b',
+                    size: 10,
+                    symbol: 'circle'
+                }
+            };
+            
+            // Nullclines
+            const x_null = [];
+            const y_null = [];
+            const x_range = [];
+            for (let x = -3; x <= 3; x += 0.1) {
+                x_range.push(x);
+                const I = parseFloat(document.getElementById('I-slider').value);
+                x_null.push(x - Math.pow(x, 3) / 3 + I); // y = x - x³/3 + I
+            }
+            
+            const nullclineX = {
+                x: x_range,
+                y: x_null,
+                mode: 'lines',
+                type: 'scatter',
+                name: 'x-nullcline',
+                line: {
+                    color: 'rgba(255, 255, 255, 0.5)',
+                    width: 2,
+                    dash: 'dash'
+                }
+            };
+            
+            const phaseLayout = {
+                title: {
+                    text: 'Phase Plane',
+                    font: { color: 'white', size: 18 }
+                },
+                xaxis: {
+                    title: 'x (Voltage)',
+                    color: 'white',
+                    gridcolor: 'rgba(255, 255, 255, 0.2)'
+                },
+                yaxis: {
+                    title: 'y (Recovery)',
+                    color: 'white',
+                    gridcolor: 'rgba(255, 255, 255, 0.2)'
+                },
+                plot_bgcolor: 'rgba(0, 0, 0, 0.1)',
+                paper_bgcolor: 'rgba(0, 0, 0, 0)',
+                font: { color: 'white' },
+                showlegend: true,
+                legend: {
+                    font: { color: 'white' }
+                }
+            };
+            
+            Plotly.newPlot('phase-plot', [phaseTrace, startTrace, nullclineX], phaseLayout, {responsive: true});
+            
+            // Time series plot
+            const xTrace = {
+                x: t_vals,
+                y: x_vals,
+                mode: 'lines',
+                type: 'scatter',
+                name: 'x(t) - Voltage',
+                line: {
+                    color: '#00ff88',
+                    width: 3
+                }
+            };
+            
+            const yTrace = {
+                x: t_vals,
+                y: y_vals,
+                mode: 'lines',
+                type: 'scatter',
+                name: 'y(t) - Recovery',
+                line: {
+                    color: '#ff6b6b',
+                    width: 3
+                }
+            };
+            
+            const timeLayout = {
+                title: {
+                    text: 'Time Series',
+                    font: { color: 'white', size: 18 }
+                },
+                xaxis: {
+                    title: 'Time',
+                    color: 'white',
+                    gridcolor: 'rgba(255, 255, 255, 0.2)'
+                },
+                yaxis: {
+                    title: 'Amplitude',
+                    color: 'white',
+                    gridcolor: 'rgba(255, 255, 255, 0.2)'
+                },
+                plot_bgcolor: 'rgba(0, 0, 0, 0.1)',
+                paper_bgcolor: 'rgba(0, 0, 0, 0)',
+                font: { color: 'white' },
+                showlegend: true,
+                legend: {
+                    font: { color: 'white' }
+                }
+            };
+            
+            Plotly.newPlot('time-series', [xTrace, yTrace], timeLayout, {responsive: true});
+        }
+        
+        function resetParameters() {
+            document.getElementById('a-slider').value = 0.7;
+            document.getElementById('b-slider').value = 0.8;
+            document.getElementById('I-slider').value = 0.5;
+            document.getElementById('tau-slider').value = 12.5;
+            updateValues();
+            updatePlots();
+        }
+        
+        function randomizeParameters() {
+            document.getElementById('a-slider').value = (Math.random() * 2 - 1).toFixed(2);
+            document.getElementById('b-slider').value = (Math.random() * 1.9 + 0.1).toFixed(1);
+            document.getElementById('I-slider').value = (Math.random() * 3 - 1).toFixed(2);
+            document.getElementById('tau-slider').value = (Math.random() * 19 + 1).toFixed(1);
+            updateValues();
+            updatePlots();
+        }
+        
+        function updateValues() {
+            document.getElementById('a-value').textContent = document.getElementById('a-slider').value;
+            document.getElementById('b-value').textContent = document.getElementById('b-slider').value;
+            document.getElementById('I-value').textContent = document.getElementById('I-slider').value;
+            document.getElementById('tau-value').textContent = document.getElementById('tau-slider').value;
+        }
+        
+        // Add event listeners
+        document.getElementById('a-slider').addEventListener('input', function() {
+            updateValues();
+            updatePlots();
+        });
+        
+        document.getElementById('b-slider').addEventListener('input', function() {
+            updateValues();
+            updatePlots();
+        });
+        
+        document.getElementById('I-slider').addEventListener('input', function() {
+            updateValues();
+            updatePlots();
+        });
+        
+        document.getElementById('tau-slider').addEventListener('input', function() {
+            updateValues();
+            updatePlots();
+        });
+        
+        // Initialize
+        updateValues();
+        updatePlots();
+    </script>
+</body>
+</html>
